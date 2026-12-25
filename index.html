@@ -26,14 +26,25 @@ header{background:var(--fill);color:#fff;padding:calc(22px + env(safe-area-inset
 h1{font-size:19px;margin:0;font-weight:700;line-height:1.2}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top button{background:none;border-color:#ffffff70;color:#fff;min-height:44px}
+.who{margin-top:10px}.who p{margin:0;font-size:28px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.top button{flex:none}
+#swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+#swatches button{height:auto;border:0;border-radius:12px;padding:6px 0;font-size:14px;background:none}
+#swatches i{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;color:#fff;font-style:normal;font-size:20px}
+#swatches [aria-pressed=true]{font-weight:700}#swatches [aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--green)}
+.own{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px;color:var(--ink);font-size:16px}.own small{display:block;color:var(--soft);font-size:14px}
+.own input{width:72px;margin:0;padding:4px;flex:none}
 #latest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 #latest:empty{display:none}
 #latest b{display:block;font-size:clamp(25px,7.6vw,46px);line-height:1.05;font-weight:700}
 #latest b small{font-size:15px;font-weight:500;margin-left:3px}
 #latest span{font-size:14.5px;display:block}
 nav{background:var(--card);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;overflow-x:auto}
-nav button{flex:1 0 auto;border:0;border-bottom:4px solid transparent;border-radius:0;min-height:54px;color:var(--soft);background:none}
+nav .wrap{display:flex}
+#tabs{display:flex;flex:1;overflow-x:auto}
+#tabs button{flex:1 0 auto;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#addkid{flex:none;color:var(--green);padding:0 0 0 14px}
+nav button{border:0;border-bottom:4px solid transparent;border-radius:0;min-height:54px;color:var(--soft);background:none}
 nav button[aria-selected=true]{color:var(--green);border-color:var(--green);font-weight:700}
 nav button:focus-visible{outline-offset:-4px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 10px}.bar i{flex:1;margin-left:-8px}.bar button{padding:0 12px;font-size:15px}
@@ -74,8 +85,8 @@ dialog::backdrop{background:#0008}
 footer{color:var(--soft);font-size:14px;padding:4px 0 calc(90px + env(safe-area-inset-bottom))}footer p{margin:0 0 10px}
 @media(min-width:620px){#latest{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}#latest b{font-size:38px}#entry{grid-template-columns:repeat(3,minmax(0,1fr))}#entry .main{align-self:end;height:46px}#entry .wide{grid-column:auto}}
 </style></head><body>
-<header><div class="wrap"><div class="top"><h1>Growth tracker</h1><button id="editkid" hidden>Edit child</button></div><div id="latest"></div></div></header>
-<nav id="tabsnav" hidden><div class="wrap" id="tabs" role="tablist" aria-label="Children"></div></nav>
+<header><div class="wrap"><div class="top"><h1>Growth tracker</h1><button id="colour">Colours</button></div><div class="top who" id="who" hidden><p id="kidname"></p><button id="editkid">Edit</button></div><div id="latest"></div></div></header>
+<nav id="tabsnav" hidden><div class="wrap"><div id="tabs" role="tablist" aria-label="Children"></div><button id="addkid">+ Add child</button></div></nav>
 <main class="wrap">
 <section id="wait" class="card" style="margin-top:20px" hidden><p id="waitmsg" style="margin:0" role="status"></p></section>
 <form id="start" class="card" style="margin-top:20px" autocomplete="off" novalidate hidden><h2>Welcome! Who are you tracking?</h2><p class="hint">Enter each child's name, date of birth and sex. Percentiles are worked out from these.</p><div id="s-kids"></div><button type="button" id="s-more">+ Add another child</button><p class="err" id="s-err" role="alert"></p><div class="acts"><button class="main">Start tracking</button></div></form>
@@ -96,7 +107,8 @@ footer{color:var(--soft);font-size:14px;padding:4px 0 calc(90px + env(safe-area-
 </main>
 <dialog id="ed" aria-labelledby="ed-t"><form method="dialog" id="edform" autocomplete="off" novalidate><h2 id="ed-t">Edit measurement</h2><div class="grid">
 <label>Date<input type="date" id="e-date"></label><div><label>Location<select id="e-loc"></select></label><input id="e-newloc" maxlength="60" placeholder="New location name" aria-label="New location name" autocapitalize="words" hidden></div><label>Height (cm)<input id="e-h" inputmode="decimal" maxlength="6"></label><label>Weight (kg)<input id="e-w" inputmode="decimal" maxlength="6"></label><label>Head (cm)<input id="e-c" inputmode="decimal" maxlength="6"></label><label>Note<input id="e-note" maxlength="200"></label></div><p class="err" id="e-err" role="alert"></p><div class="acts"><button type="button" class="danger" id="e-del">Delete</button><button type="button" id="e-no">Cancel</button><button class="main">Save</button></div></form></dialog>
-<dialog id="kd" aria-labelledby="kd-t"><form method="dialog" id="kdform" autocomplete="off" novalidate><h2 id="kd-t">Add a child</h2><div class="grid"><label class="wide">Name<input id="k-name" maxlength="40" autocomplete="off" autocapitalize="words"></label><label>Date of birth<input type="date" id="k-dob"></label><label>Sex<select id="k-sex"><option value="m">Boy</option><option value="f">Girl</option></select></label></div><p class="err" id="k-err" role="alert"></p><div class="acts"><button type="button" class="danger" id="k-del">Remove child</button><button type="button" id="k-other">Add another child</button><button type="button" id="k-no">Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog id="kd" aria-labelledby="kd-t"><form method="dialog" id="kdform" autocomplete="off" novalidate><h2 id="kd-t">Add a child</h2><div class="grid"><label class="wide">Name<input id="k-name" maxlength="40" autocomplete="off" autocapitalize="words"></label><label>Date of birth<input type="date" id="k-dob"></label><label>Sex<select id="k-sex"><option value="m">Boy</option><option value="f">Girl</option></select></label></div><p class="err" id="k-err" role="alert"></p><div class="acts"><button type="button" class="danger" id="k-del">Remove child</button><button type="button" id="k-no">Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog id="cd" aria-labelledby="cd-t"><h2 id="cd-t">Colours</h2><p class="hint">For the whole page, on this device.</p><div id="swatches"></div><label class="own"><span>Your own colour<small id="c-own"></small></span><input type="color" id="c-pick" aria-label="Your own colour"></label><p class="hint" style="margin:14px 0 0">Your colour is made lighter or darker where that keeps the text easy to read.</p><div class="acts"><button class="main" id="c-done">Done</button></div></dialog>
 <dialog id="im" aria-labelledby="im-t"><h2 id="im-t">Import</h2><p id="im-msg"></p><p class="err" id="im-err" role="alert"></p><div class="acts"><button class="main" id="im-add"></button><button id="im-rep" class="danger"></button><button id="im-no">Cancel</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
 <script>{
@@ -113,6 +125,36 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const SHOW_BMI=false; // true brings BMI back in the header, log, charts and export
 const METRICS=[['h','Height','cm'],['w','Weight','kg'],['c','Head','cm'],...(SHOW_BMI?[['b','BMI','']]:[])];
 document.documentElement.style.setProperty('--n',METRICS.length);
+// ---------- colours
+// One picked colour becomes the whole palette, light and dark. shades() moves lightness until every text and line colour passes 4.5:1 on what sits behind it.
+const SCHEMES=[['Sage',''],['Teal','#1f7a7a'],['Ocean','#2f6fa3'],['Lavender','#7a5fb0'],['Rose','#b5527a'],['Clay','#b05a35'],['Honey','#96690f'],['Slate','#55606b']],SAGE='#3f7657';
+function toLch(hex){const[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  const A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;return[.2104542553*l+.793617785*m-.0040720468*s,Math.hypot(A,B),(Math.atan2(B,A)*180/Math.PI+360)%360]}
+function toHex(L,C,h){for(;;C=C<.002?0:C*.95){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+  const v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  if(!C||v.every(x=>x>-.001&&x<1.001))return'#'+v.map(x=>{x=Math.max(0,Math.min(1,x));return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)).toString(16).padStart(2,'0')}).join('')}}
+function contrast(a,b){const y=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0),p=y(a),q=y(b);return(Math.max(p,q)+.05)/(Math.min(p,q)+.05)}
+function shades(hex){const[L,C,h]=toLch(hex),n=k=>Math.min(k,C*k*8),fit=(l,c,on,d)=>{let x=toHex(l,c,h);while(on.some(b=>contrast(x,b)<4.6)&&l>0&&l<1){l+=d;x=toHex(l,c,h)}return x};
+  const side=dark=>{const bg=dark?toHex(.19,n(.012),h):toHex(.984,n(.006),h),card=dark?toHex(.24,n(.014),h):'#ffffff',tint=dark?toHex(.32,n(.04),h):toHex(.945,n(.03),h),on=[bg,card,tint];
+    return{bg,card,tint,ink:dark?toHex(.94,n(.01),h):toHex(.29,n(.025),h),line:dark?toHex(.33,n(.016),h):toHex(.91,n(.012),h),curve:dark?toHex(.49,n(.025),h):toHex(.78,n(.02),h),
+      soft:dark?fit(.74,n(.02),on,.01):fit(.51,n(.02),on,-.01),green:dark?fit(Math.max(.74,Math.min(L,.85)),Math.min(C,.13),on,.01):fit(Math.min(L,.6),C,on,-.01),fill:fit(dark?Math.max(.41,Math.min(L,.48)):L,C,['#ffffff'],-.01)}};
+  // Out-of-range pills are orange, or violet when the page itself is close to orange or red.
+  const near=C>.04&&(h<100||h>345),w=near?300:55,warm=toHex(.94,.03,w),warmD=toHex(.32,.05,w);
+  return{light:{...side(0),warm,warmink:toHex(.46,.12,w)},dark:{...side(1),warm:warmD,warmink:toHex(.82,.1,w)}}}
+let colour='';
+function paint(c){colour=/^#[0-9a-f]{6}$/.test(c||'')&&c!==SAGE?c:'';const st=document.documentElement.style,p=colour?shades(colour):null;
+  for(const k of['bg','card','tint','ink','line','curve','soft','green','fill','warm','warmink'])if(p)st.setProperty('--'+k,`light-dark(${p.light[k]},${p.dark[k]})`);else st.removeProperty('--'+k);
+  document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=p?p[i?'dark':'light'].fill:['#3f7657','#2f6146'][i]);
+  const own=colour&&!SCHEMES.some(s=>s[1]===colour);$('swatches').innerHTML=SCHEMES.map(([n,v])=>`<button type="button" data-c="${v}" aria-pressed="${v===colour}"><i style="background:${v||SAGE}">${v===colour?'✓':''}</i>${n}</button>`).join('');
+  $('c-pick').value=colour||SAGE;$('c-own').textContent=own?'In use':'Tap to choose any colour'}
+const savedColour=()=>{try{return localStorage.getItem('gt-colour')}catch{}};
+const wear=c=>{paint(c);try{localStorage.setItem('gt-colour',colour)}catch{}};
+paint(savedColour());
+$('colour').onclick=()=>$('cd').showModal();$('c-done').onclick=()=>$('cd').close();
+$('swatches').onclick=e=>{const b=e.target.closest('[data-c]');if(b){wear(b.dataset.c);$('swatches').querySelector('[aria-pressed=true]')?.focus()}};
+$('c-pick').oninput=e=>wear(e.target.value);
+
 let kids=[],rows=[],odd=[],cur=null,view='log',editing=null,kidEditing=null,dateTouched=false,floc='*',pending=null;
 
 // ---------- dates and percentiles
@@ -185,12 +227,13 @@ $('start').onsubmit=ev=>{ev.preventDefault();const list=[...$('s-kids').children
 
 // ---------- drawing
 function render(){
-  $('start').hidden=!!kids.length;$('app').hidden=$('tabsnav').hidden=$('editkid').hidden=!kids.length;
+  $('start').hidden=!!kids.length;$('app').hidden=$('tabsnav').hidden=$('who').hidden=!kids.length;
   if(!kids.length){$('latest').innerHTML='';if(!$('s-kids').children.length)kidRow();return}
   if(!kid()){let s=null;try{s=localStorage.getItem('gt-child')}catch{}cur=kids.some(k=>k.id===s)?s:kids[0].id}
   $('tabs').innerHTML=kids.map(k=>`<button role="tab" aria-selected="${k.id===cur}" data-k="${esc(k.id)}">${esc(k.name)}</button>`).join('');
+  const on=$('tabs').querySelector('[aria-selected=true]');$('tabs').scrollLeft=on.offsetLeft-$('tabs').offsetLeft-16;
   const k=kid(),list=mine(),lost=odd.filter(r=>r.child===cur);
-  $('editkid').textContent='Edit '+k.name;
+  $('kidname').textContent=k.name;$('editkid').setAttribute('aria-label','Edit '+k.name);
   $('meta').textContent=`${okDate(k.dob)?`Born ${nice(k.dob)}, now ${age(k.dob,today())}.`:`Tap Edit ${k.name} to set the date of birth.`} ${list.length} measurement${list.length===1?'':'s'}.`;
   $('latest').innerHTML=METRICS.map(([m,n,u])=>{const e=list.find(e=>val(e,m)!=null);if(!e)return'';const p=pct(k,m,e);
     return`<div><span>${n}</span><b>${esc(show(val(e,m),m))}<small>${u}</small></b><span>${p==null?'no WHO percentile':nth(p)+' percentile'}</span><span>${esc(nice(e.date))}</span></div>`}).join('');
@@ -257,7 +300,7 @@ function read(p,k){
   const pick=$(p+'loc').value,loc=pick==='+'?tidyLoc($(p+'newloc').value):pick.slice(1);if(pick==='+'&&!loc)return bad('Type the new location, or choose one from the menu.');const note=$(p+'note').value.trim();if(loc)o.loc=loc;if(note)o.note=note;return{o}}
 const stamp=()=>{if(!dateTouched)$('n-date').value=today()};
 $('n-date').oninput=()=>dateTouched=true;stamp();document.addEventListener('visibilitychange',()=>{if(!document.hidden){stamp();boot()}});
-addEventListener('storage',e=>{if(e.key===SK||e.key===null)boot()});
+addEventListener('storage',e=>{if(e.key==='gt-colour')paint(e.newValue);if(e.key===SK||e.key===null)boot()});
 $('newform').onsubmit=ev=>{ev.preventDefault();stamp();const{o,err}=read('n-',kid());$('n-err').textContent=err||'';if(err)return;
   const d=new Date();o.time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   try{const id=newId('r_');if(!inLoc(o))floc='*';change(d=>setRow(d,id,o));for(const f of['h','w','c','note'])$('n-'+f).value='';fillLoc('n-',o.loc||'');dateTouched=false;stamp();document.activeElement?.blur();toast('Saved.',()=>change(d=>cutRow(d,{...o,id})))}catch(e){$('n-err').textContent=why(e)}};
@@ -269,8 +312,8 @@ $('e-del').onclick=()=>{const old=editing;try{change(d=>cutRow(d,old));$('ed').c
 let tt;function toast(msg,undo){const b=$('toast').lastElementChild;$('toast').firstElementChild.textContent=msg;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;try{undo()}catch(e){toast(why(e))}};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?8000:5000)}
 
 // ---------- children
-function kidForm(k){kidEditing=k;$('kd-t').textContent=k?'Edit '+k.name:'Add a child';$('k-name').value=k?.name||'';$('k-dob').value=okDate(k?.dob||'')?k.dob:'';$('k-sex').value=k?.sex||'m';$('k-del').hidden=$('k-other').hidden=!k;$('k-del').textContent='Remove child';delete $('k-del').dataset.sure;$('k-err').textContent='';if(!$('kd').open)$('kd').showModal()}
-$('editkid').onclick=()=>kidForm(kid());$('k-other').onclick=()=>kidForm(null);$('k-no').onclick=()=>$('kd').close();
+function kidForm(k){kidEditing=k;$('kd-t').textContent=k?'Edit '+k.name:'Add a child';$('k-name').value=k?.name||'';$('k-dob').value=okDate(k?.dob||'')?k.dob:'';$('k-sex').value=k?.sex||'m';$('k-del').hidden=!k;$('k-del').textContent='Remove child';delete $('k-del').dataset.sure;$('k-err').textContent='';if(!$('kd').open)$('kd').showModal()}
+$('editkid').onclick=()=>kidForm(kid());$('addkid').onclick=()=>kidForm(null);$('k-no').onclick=()=>$('kd').close();
 $('kdform').onsubmit=ev=>{ev.preventDefault();const name=$('k-name').value.trim(),dob=$('k-dob').value;const early=kidEditing&&dob!==kidEditing.dob&&rows.some(r=>r.child===kidEditing.id&&r.date<dob);
   const err=!name?'Enter a name.':!okDate(dob)||dob>today()?'Enter a date of birth that is not in the future.':early?'Some measurements are dated before that birthday.':'';$('k-err').textContent=err;if(err)return;
   const id=kidEditing?.id||newId('c_');
