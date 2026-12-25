@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Growth Tracker</title>
 <meta name="description" content="Record height, weight and head size, and see them on the WHO growth percentiles. Measurements stay in your own browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +28,14 @@ h1{font-size:19px;margin:0;font-weight:700;line-height:1.2}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top button{background:none;border-color:#ffffff70;color:#fff;min-height:44px}
 .who{margin-top:10px}.who p{margin:0;font-size:28px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.top button{flex:none}
+.top button{flex:none}.who p{flex:1}
+.face{display:block;flex:none;border-radius:50%;overflow:hidden;background:var(--tint)}.face>*{display:block;width:100%;height:100%;object-fit:cover}
+.top .face{width:68px;height:68px;padding:0;border:2px solid #ffffffb0;background:var(--tint)}
+#tabs .face{width:28px;height:28px;margin-right:8px}
+.shot{display:flex;align-items:center;gap:14px;margin-bottom:16px}.shot .face{width:92px;height:92px}.shot div{display:flex;flex-wrap:wrap;gap:8px}
+#k-crop{margin-bottom:16px}#kd .acts{position:sticky;bottom:-20px;margin:0 0 -20px;padding:14px 0 20px;background:var(--card)}
+#k-canvas{display:block;width:180px;height:180px;margin:0 auto 10px;border-radius:50%;background:var(--tint);touch-action:none;cursor:grab}
+input[type=range]{border:0;padding:0;background:none;accent-color:var(--green)}
 #swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
 #swatches button{height:auto;border:0;border-radius:12px;padding:6px 0;font-size:14px;background:none}
 #swatches i{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;color:#fff;font-style:normal;font-size:20px}
@@ -42,7 +50,7 @@ h1{font-size:19px;margin:0;font-weight:700;line-height:1.2}
 nav{background:var(--card);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex}
 #tabs{display:flex;flex:1;overflow-x:auto}
-#tabs button{flex:1 0 auto;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs button{display:flex;align-items:center;justify-content:center;flex:1 0 auto;max-width:70vw}#tabs button>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #addkid{flex:none;color:var(--green);padding:0 0 0 14px}
 nav button{border:0;border-bottom:4px solid transparent;border-radius:0;min-height:54px;color:var(--soft);background:none}
 nav button[aria-selected=true]{color:var(--green);border-color:var(--green);font-weight:700}
@@ -85,7 +93,7 @@ dialog::backdrop{background:#0008}
 footer{color:var(--soft);font-size:14px;padding:4px 0 calc(90px + env(safe-area-inset-bottom))}footer p{margin:0 0 10px}
 @media(min-width:620px){#latest{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}#latest b{font-size:38px}#entry{grid-template-columns:repeat(3,minmax(0,1fr))}#entry .main{align-self:end;height:46px}#entry .wide{grid-column:auto}}
 </style></head><body>
-<header><div class="wrap"><div class="top"><h1>Growth tracker</h1><button id="colour">Colours</button></div><div class="top who" id="who" hidden><p id="kidname"></p><button id="editkid">Edit</button></div><div id="latest"></div></div></header>
+<header><div class="wrap"><div class="top"><h1>Growth tracker</h1><button id="colour">Colours</button></div><div class="top who" id="who" hidden><button id="face" class="face"></button><p id="kidname"></p><button id="editkid">Edit</button></div><div id="latest"></div></div></header>
 <nav id="tabsnav" hidden><div class="wrap"><div id="tabs" role="tablist" aria-label="Children"></div><button id="addkid">+ Add child</button></div></nav>
 <main class="wrap">
 <section id="wait" class="card" style="margin-top:20px" hidden><p id="waitmsg" style="margin:0" role="status"></p></section>
@@ -103,11 +111,12 @@ footer{color:var(--soft);font-size:14px;padding:4px 0 calc(90px + env(safe-area-
 <div class="card"><h2>History</h2><div id="logfilter"><label>Location<select id="l-loc"></select></label><p class="hint" id="l-count" role="status"></p></div><p class="hint" id="nohist">No measurements yet. Add one above or import a CSV.</p><ul id="log"></ul></div></div>
 <div id="chartview" hidden><div class="filters"><label>Location<select id="f-loc"></select></label><label>Age range<select id="f-range"><option value="all">All ages</option><option value="y1">First year</option><option value="recent">Last 2 years</option></select></label></div><div id="charts"></div></div>
 </div>
-<footer><p>Measurements are saved only in this browser, on this device. Use Export now and then to keep a copy.</p><p>Percentiles for the child's sex: WHO Child Growth Standards from birth to 5 years, WHO Growth Reference after 5. WHO publishes weight only up to age 10 and head size up to age 5. For tracking, not medical advice.</p></footer>
+<footer><p>Measurements and photos are saved only in this browser, on this device. Use Export now and then to keep a copy of the measurements.</p><p>Percentiles for the child's sex: WHO Child Growth Standards from birth to 5 years, WHO Growth Reference after 5. WHO publishes weight only up to age 10 and head size up to age 5. For tracking, not medical advice.</p></footer>
 </main>
 <dialog id="ed" aria-labelledby="ed-t"><form method="dialog" id="edform" autocomplete="off" novalidate><h2 id="ed-t">Edit measurement</h2><div class="grid">
 <label>Date<input type="date" id="e-date"></label><div><label>Location<select id="e-loc"></select></label><input id="e-newloc" maxlength="60" placeholder="New location name" aria-label="New location name" autocapitalize="words" hidden></div><label>Height (cm)<input id="e-h" inputmode="decimal" maxlength="6"></label><label>Weight (kg)<input id="e-w" inputmode="decimal" maxlength="6"></label><label>Head (cm)<input id="e-c" inputmode="decimal" maxlength="6"></label><label>Note<input id="e-note" maxlength="200"></label></div><p class="err" id="e-err" role="alert"></p><div class="acts"><button type="button" class="danger" id="e-del">Delete</button><button type="button" id="e-no">Cancel</button><button class="main">Save</button></div></form></dialog>
-<dialog id="kd" aria-labelledby="kd-t"><form method="dialog" id="kdform" autocomplete="off" novalidate><h2 id="kd-t">Add a child</h2><div class="grid"><label class="wide">Name<input id="k-name" maxlength="40" autocomplete="off" autocapitalize="words"></label><label>Date of birth<input type="date" id="k-dob"></label><label>Sex<select id="k-sex"><option value="m">Boy</option><option value="f">Girl</option></select></label></div><p class="err" id="k-err" role="alert"></p><div class="acts"><button type="button" class="danger" id="k-del">Remove child</button><button type="button" id="k-no">Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog id="kd" aria-labelledby="kd-t"><form method="dialog" id="kdform" autocomplete="off" novalidate><h2 id="kd-t">Add a child</h2><div class="shot"><span class="face" id="k-face"></span><div><button type="button" id="k-choose">Choose photo</button><button type="button" id="k-bud">Use the bud</button></div><input type="file" id="k-file" accept="image/*" hidden aria-label="Photo"></div>
+<div id="k-crop" hidden><canvas id="k-canvas" width="400" height="400" tabindex="0" role="img" aria-label="Photo preview. Drag it, or use the arrow keys, to move it."></canvas><label>Drag the photo to move it. Zoom:<input type="range" id="k-zoom" min="1" max="4" step="0.01" value="1"></label></div><div class="grid"><label class="wide">Name<input id="k-name" maxlength="40" autocomplete="off" autocapitalize="words"></label><label>Date of birth<input type="date" id="k-dob"></label><label>Sex<select id="k-sex"><option value="m">Boy</option><option value="f">Girl</option></select></label></div><p class="err" id="k-err" role="alert"></p><div class="acts"><button type="button" class="danger" id="k-del">Remove child</button><button type="button" id="k-no">Cancel</button><button class="main">Save</button></div></form></dialog>
 <dialog id="cd" aria-labelledby="cd-t"><h2 id="cd-t">Colours</h2><p class="hint">For the whole page, on this device.</p><div id="swatches"></div><label class="own"><span>Your own colour<small id="c-own"></small></span><input type="color" id="c-pick" aria-label="Your own colour"></label><p class="hint" style="margin:14px 0 0">Your colour is made lighter or darker where that keeps the text easy to read.</p><div class="acts"><button class="main" id="c-done">Done</button></div></dialog>
 <dialog id="im" aria-labelledby="im-t"><h2 id="im-t">Import</h2><p id="im-msg"></p><p class="err" id="im-err" role="alert"></p><div class="acts"><button class="main" id="im-add"></button><button id="im-rep" class="danger"></button><button id="im-no">Cancel</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
@@ -215,6 +224,30 @@ function fillLoc(p,set){const s=$(p+'loc'),was=set==null?s.value:set?'='+set:'',
 for(const p of['n-','e-'])$(p+'loc').onchange=e=>{const n=$(p+'newloc');n.hidden=e.target.value!=='+';if(!n.hidden)n.focus()};
 const kid=()=>kids.find(k=>k.id===cur),mine=()=>rows.filter(r=>r.child===cur).sort((a,b)=>b.date.localeCompare(a.date)||String(b.time||'').localeCompare(String(a.time||'')));
 
+// ---------- photos
+// Each photo is a small square JPEG under its own localStorage key, apart from the measurements, so a photo that fails to save can't touch them. Nothing is uploaded: the page's security policy blocks it from sending data anywhere.
+const PK='gt-photo-',SIDE=320;
+const BUD='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="var(--tint)" d="M0 0h64v64H0z"/><path fill="var(--curve)" d="M0 64V53q32-11 64 0v11z"/><path fill="none" stroke="var(--green)" stroke-width="3.4" stroke-linecap="round" d="M32 49c-1.500-6 1-11 0-17"/><path fill="var(--green)" d="M32 33C21 34 14 27 14 16c11 0 18 6 18 17z"/><path fill="var(--green)" fill-opacity=".72" d="M32 33c0-9 6-14 16-14 0 10-6 15-16 14z"/><path fill="var(--soft)" d="M24 50c0-3.500 3.500-5.500 7-5.500l1.500 2.500 1.500-2.500c3.500 0 6 2 6 5.500 0 3-3.500 5-8 5s-8-2-8-5z"/></svg>';
+const photoOf=id=>{try{const p=localStorage.getItem(PK+id);return/^data:image\/jpeg;base64,[\w+/=]+$/.test(p||'')?p:''}catch{return''}};
+const face=p=>p?`<img src="${p}" alt="">`:BUD;
+let shot=null; // photo change waiting in the child window: null none, 'bud' back to the drawing, or {c,W,H,x,y,z} a photo being placed
+function placed(ctx,n){const v=Math.min(shot.W,shot.H)/shot.z;shot.x=Math.max(0,Math.min(shot.W-v,shot.x));shot.y=Math.max(0,Math.min(shot.H-v,shot.y));
+  ctx.imageSmoothingQuality='high';ctx.fillStyle='#fff';ctx.fillRect(0,0,n,n);ctx.drawImage(shot.c,shot.x,shot.y,v,v,0,0,n,n);return v}
+function drawShot(){const p=shot?.c?'':shot==='bud'?'':kidEditing?photoOf(kidEditing.id):'';$('k-crop').hidden=!shot?.c;$('k-face').hidden=!!shot?.c;$('k-face').innerHTML=face(p);$('k-bud').hidden=!shot?.c&&!p;$('k-choose').textContent=shot?.c||p?'Another photo':'Choose photo';$('k-del').hidden=!kidEditing||!!shot?.c;if(shot?.c)placed($('k-canvas').getContext('2d'),400)}
+async function readPhoto(f){const url=URL.createObjectURL(f);try{const im=new Image;im.src=url;await im.decode();const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1400/Math.min(w,h));if(!w||!h)throw 0;
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const v=Math.min(c.width,c.height);
+  return{c,W:c.width,H:c.height,x:(c.width-v)/2,y:(c.height-v)*.35,z:1}}finally{URL.revokeObjectURL(url)}}
+function shrink(){const c=document.createElement('canvas');c.width=c.height=SIDE;placed(c.getContext('2d'),SIDE);let d='';for(const q of[.82,.7,.55,.4]){d=c.toDataURL('image/jpeg',q);if(d.length<48e3)break}return d}
+$('k-choose').onclick=()=>$('k-file').click();
+$('k-file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;$('k-err').textContent='';$('k-choose').disabled=true;
+  try{shot=await readPhoto(f);$('k-zoom').value=1;drawShot()}catch{$('k-err').textContent='That photo can\'t be read here. Try another one, or take a screenshot of it and choose that.'}ev.target.value='';$('k-choose').disabled=false};
+$('k-bud').onclick=()=>{shot='bud';drawShot()};
+$('k-zoom').oninput=e=>{const m=Math.min(shot.W,shot.H),a=m/shot.z,z=+e.target.value,b=m/z;shot.x+=(a-b)/2;shot.y+=(a-b)/2;shot.z=z;drawShot()};
+{const c=$('k-canvas');let at=null;c.onpointerdown=e=>{at=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>at=null;
+  const move=(dx,dy)=>{const v=Math.min(shot.W,shot.H)/shot.z/c.clientWidth;shot.x-=dx*v;shot.y-=dy*v;drawShot()};
+  c.onpointermove=e=>{if(at){move(e.clientX-at[0],e.clientY-at[1]);at=[e.clientX,e.clientY]}};
+  c.onkeydown=e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(d){e.preventDefault();move(...d)}}}
+
 // ---------- start screen
 function kidRow(){const b=document.createElement('div');b.className='kidrow';b.innerHTML='<h3><span></span><button type="button" class="danger">Remove</button></h3><div class="grid"><label class="wide">Name<input class="s-name" maxlength="40" autocomplete="off" autocapitalize="words"></label><label>Date of birth<input type="date" class="s-dob"></label><label>Sex<select class="s-sex"><option value="m">Boy</option><option value="f">Girl</option></select></label></div>';
   b.querySelector('button').onclick=()=>{b.remove();numberRows()};$('s-kids').append(b);numberRows();return b}
@@ -230,10 +263,10 @@ function render(){
   $('start').hidden=!!kids.length;$('app').hidden=$('tabsnav').hidden=$('who').hidden=!kids.length;
   if(!kids.length){$('latest').innerHTML='';if(!$('s-kids').children.length)kidRow();return}
   if(!kid()){let s=null;try{s=localStorage.getItem('gt-child')}catch{}cur=kids.some(k=>k.id===s)?s:kids[0].id}
-  $('tabs').innerHTML=kids.map(k=>`<button role="tab" aria-selected="${k.id===cur}" data-k="${esc(k.id)}">${esc(k.name)}</button>`).join('');
+  $('tabs').innerHTML=kids.map(k=>`<button role="tab" aria-selected="${k.id===cur}" data-k="${esc(k.id)}"><span class="face">${face(photoOf(k.id))}</span><span>${esc(k.name)}</span></button>`).join('');
   const on=$('tabs').querySelector('[aria-selected=true]');$('tabs').scrollLeft=on.offsetLeft-$('tabs').offsetLeft-16;
   const k=kid(),list=mine(),lost=odd.filter(r=>r.child===cur);
-  $('kidname').textContent=k.name;$('editkid').setAttribute('aria-label','Edit '+k.name);
+  $('kidname').textContent=k.name;$('face').innerHTML=face(photoOf(k.id));$('face').setAttribute('aria-label','Photo of '+k.name+', tap to change');$('editkid').setAttribute('aria-label','Edit '+k.name);
   $('meta').textContent=`${okDate(k.dob)?`Born ${nice(k.dob)}, now ${age(k.dob,today())}.`:`Tap Edit ${k.name} to set the date of birth.`} ${list.length} measurement${list.length===1?'':'s'}.`;
   $('latest').innerHTML=METRICS.map(([m,n,u])=>{const e=list.find(e=>val(e,m)!=null);if(!e)return'';const p=pct(k,m,e);
     return`<div><span>${n}</span><b>${esc(show(val(e,m),m))}<small>${u}</small></b><span>${p==null?'no WHO percentile':nth(p)+' percentile'}</span><span>${esc(nice(e.date))}</span></div>`}).join('');
@@ -300,7 +333,7 @@ function read(p,k){
   const pick=$(p+'loc').value,loc=pick==='+'?tidyLoc($(p+'newloc').value):pick.slice(1);if(pick==='+'&&!loc)return bad('Type the new location, or choose one from the menu.');const note=$(p+'note').value.trim();if(loc)o.loc=loc;if(note)o.note=note;return{o}}
 const stamp=()=>{if(!dateTouched)$('n-date').value=today()};
 $('n-date').oninput=()=>dateTouched=true;stamp();document.addEventListener('visibilitychange',()=>{if(!document.hidden){stamp();boot()}});
-addEventListener('storage',e=>{if(e.key==='gt-colour')paint(e.newValue);if(e.key===SK||e.key===null)boot()});
+addEventListener('storage',e=>{if(e.key==='gt-colour')paint(e.newValue);if(e.key?.startsWith(PK))render();if(e.key===SK||e.key===null)boot()});
 $('newform').onsubmit=ev=>{ev.preventDefault();stamp();const{o,err}=read('n-',kid());$('n-err').textContent=err||'';if(err)return;
   const d=new Date();o.time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   try{const id=newId('r_');if(!inLoc(o))floc='*';change(d=>setRow(d,id,o));for(const f of['h','w','c','note'])$('n-'+f).value='';fillLoc('n-',o.loc||'');dateTouched=false;stamp();document.activeElement?.blur();toast('Saved.',()=>change(d=>cutRow(d,{...o,id})))}catch(e){$('n-err').textContent=why(e)}};
@@ -312,14 +345,17 @@ $('e-del').onclick=()=>{const old=editing;try{change(d=>cutRow(d,old));$('ed').c
 let tt;function toast(msg,undo){const b=$('toast').lastElementChild;$('toast').firstElementChild.textContent=msg;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;try{undo()}catch(e){toast(why(e))}};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?8000:5000)}
 
 // ---------- children
-function kidForm(k){kidEditing=k;$('kd-t').textContent=k?'Edit '+k.name:'Add a child';$('k-name').value=k?.name||'';$('k-dob').value=okDate(k?.dob||'')?k.dob:'';$('k-sex').value=k?.sex||'m';$('k-del').hidden=!k;$('k-del').textContent='Remove child';delete $('k-del').dataset.sure;$('k-err').textContent='';if(!$('kd').open)$('kd').showModal()}
-$('editkid').onclick=()=>kidForm(kid());$('addkid').onclick=()=>kidForm(null);$('k-no').onclick=()=>$('kd').close();
+function kidForm(k){kidEditing=k;$('kd-t').textContent=k?'Edit '+k.name:'Add a child';$('k-name').value=k?.name||'';$('k-dob').value=okDate(k?.dob||'')?k.dob:'';$('k-sex').value=k?.sex||'m';$('k-del').hidden=!k;$('k-del').textContent='Remove child';delete $('k-del').dataset.sure;$('k-err').textContent='';shot=null;drawShot();if(!$('kd').open)$('kd').showModal()}
+$('editkid').onclick=$('face').onclick=()=>kidForm(kid());$('addkid').onclick=()=>kidForm(null);$('k-no').onclick=()=>$('kd').close();
 $('kdform').onsubmit=ev=>{ev.preventDefault();const name=$('k-name').value.trim(),dob=$('k-dob').value;const early=kidEditing&&dob!==kidEditing.dob&&rows.some(r=>r.child===kidEditing.id&&r.date<dob);
   const err=!name?'Enter a name.':!okDate(dob)||dob>today()?'Enter a date of birth that is not in the future.':early?'Some measurements are dated before that birthday.':'';$('k-err').textContent=err;if(err)return;
   const id=kidEditing?.id||newId('c_');
-  try{change(d=>setKid(d,id,{name,dob,sex:$('k-sex').value}));if(id!==cur)floc='*';pick(id);$('kd').close()}catch(e){$('k-err').textContent=why(e)}};
+  try{change(d=>setKid(d,id,{name,dob,sex:$('k-sex').value}));if(id!==cur)floc='*';pick(id)}catch(e){$('k-err').textContent=why(e);return}
+  // The child is saved by now. A photo that doesn't fit leaves the child, the measurements and any earlier photo as they were.
+  if(shot)try{if(shot==='bud')localStorage.removeItem(PK+id);else localStorage.setItem(PK+id,shrink())}catch{kidEditing=kid();$('k-err').textContent='Everything else is saved, but there was no room in this browser for the photo.';return}
+  $('kd').close();render()};
 $('k-del').onclick=()=>{const b=$('k-del'),k=kidEditing,own=[...rows,...odd].filter(r=>r.child===k.id);if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to delete ${k.name} and ${own.length} measurement${own.length===1?'':'s'}`;return}
-  try{change(d=>{delete d.ch[k.id]});$('kd').close()}catch(e){$('k-err').textContent=why(e)}};
+  try{change(d=>{delete d.ch[k.id]});try{localStorage.removeItem(PK+k.id)}catch{}$('kd').close()}catch(e){$('k-err').textContent=why(e)}};
 function pick(id){cur=id;try{localStorage.setItem('gt-child',id)}catch{}render()}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&b.dataset.k!==cur){floc='*';pick(b.dataset.k)}};
 $('v-log').onclick=()=>{view='log';render()};$('v-charts').onclick=()=>{view='charts';render()};
