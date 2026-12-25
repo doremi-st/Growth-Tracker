@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Growth Tracker</title>
 <meta name="description" content="Record height, weight and head size, and see them on the WHO growth percentiles. Measurements stay in your own browser.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,8 +10,11 @@
 <meta name="apple-mobile-web-app-title" content="Growth">
 <meta name="theme-color" content="#3f7657" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#2f6146" media="(prefers-color-scheme: dark)">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
+@font-face{font-family:"DM Sans";src:url(dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fafaf7,#121613);--card:light-dark(#fff,#1b211d);--ink:light-dark(#24302a,#e9eee9);--soft:light-dark(#5f6b64,#a3b0a7);--line:light-dark(#dfe4de,#333c36);--green:light-dark(#3f7657,#7cc09a);--fill:light-dark(#3f7657,#2f6146);--tint:light-dark(#e5f0e9,#24352b);--warm:light-dark(#fbeade,#40291a);--warmink:light-dark(#8f4413,#f3b488);--curve:light-dark(#b4beb7,#56625a);--red:light-dark(#a8322a,#f09a92)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -397,5 +400,7 @@ function load(list,old){const add=list.map(o=>({...o,id:newId('i_')}));
 $('im-add').onclick=()=>load(pending.fresh,[]);
 $('im-rep').onclick=()=>{const b=$('im-rep'),old=rows.filter(r=>r.child===pending.k.id);if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to replace ${old.length} with ${pending.good.length}`;return}load(pending.good,old)};
 boot();
+// sw.js keeps a copy of this page so it opens with no internet. It never sees the measurements or photos.
+navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }</script>
 </body></html>
